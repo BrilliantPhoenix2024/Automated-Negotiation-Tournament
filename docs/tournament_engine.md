@@ -115,6 +115,6 @@ prices, utility values, and CSV/JSON consistency. Both raw files matched
 byte for byte across the two runs.
 
 The engine retains the schedule and histories in memory. It runs one
-synthetic scenario at a time. Agreement rate, mean utilities, rounds to
-agreement, and fairness are planned for Phase 06. The completion totals
-above are software validation results.
+synthetic scenario at a time. Phase 06 computes agreement rate, utility,
+rounds to agreement, and fairness from the raw exports. See the
+[evaluation documentation](evaluation_metrics.md) for those results.

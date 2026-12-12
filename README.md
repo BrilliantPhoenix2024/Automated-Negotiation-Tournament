@@ -14,9 +14,9 @@ speed, and fairness when a buyer and seller bargain.
 - Report agreement rate, average utility, rounds to agreement, and fairness
   of the division of gains.
 
-An LLM negotiator is optional. Phase 05 runs the four autonomous
+An LLM negotiator is optional. The project runs four autonomous
 strategies in a seeded round robin using the single-price
-alternating-offers protocol.
+alternating-offers protocol. Phase 06 evaluates the raw tournament results.
 
 ## Negotiation model
 
@@ -138,7 +138,20 @@ The command writes `tournament_sessions.csv`, `tournament_details.json`,
 and `tournament_manifest.json`. Use `--repetitions` and `--master-seed` to
 override the TOML values. The [tournament documentation](docs/tournament_engine.md)
 describes the output schema, failure handling, and reproduction checks.
-Aggregate evaluation metrics are scheduled for Phase 06.
+
+## Evaluate a tournament
+
+```powershell
+.\.venv\Scripts\negotiation-tournament.exe evaluate --input results/phase05 --output results/phase06
+```
+
+The evaluator checks the raw session records before reporting agreement
+rate, conditional and unconditional utility, rounds to agreement, and
+fairness of monetary gains. It exports overall, ordered-matchup,
+strategy, role, and opening-order summaries. The default tournament
+agreed in 450 of 480 sessions (93.75%). See the
+[evaluation documentation](docs/evaluation_metrics.md) for definitions,
+sample counts, reproducibility checks, and observed results.
 
 ## Proposed architecture
 

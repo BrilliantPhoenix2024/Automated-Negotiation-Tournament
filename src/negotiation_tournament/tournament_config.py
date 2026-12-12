@@ -103,16 +103,22 @@ def load_config(path: Path) -> TournamentConfig:
     with path.open("rb") as source:
         values = tomllib.load(source)
     try:
-        domain = PriceDomain(**values.pop("domain"))
-        starting_agent = StartingPolicy(values.pop("starting_agent"))
-        output = values.pop("output_dir")
-        if not isinstance(output, str) or not output.strip():
-            raise ValueError("output_dir must be a non-empty path string")
-        return TournamentConfig(
-            domain=domain,
-            starting_agent=starting_agent,
-            output_dir=Path(output),
-            **values,
-        )
+        return config_from_mapping(values)
     except (KeyError, TypeError, ValueError) as error:
         raise ValueError(f"{path}: {error}") from error
+
+
+def config_from_mapping(settings: Mapping[str, object]) -> TournamentConfig:
+    """Validate the configuration shared by TOML and tournament manifests."""
+    values = dict(settings)
+    bounds = values.pop("domain")
+    if not isinstance(bounds, Mapping):
+        raise ValueError("domain must be a table")
+    domain = PriceDomain(**bounds)
+    starting_agent = StartingPolicy(values.pop("starting_agent"))
+    output = values.pop("output_dir")
+    if not isinstance(output, str) or not output.strip():
+        raise ValueError("output_dir must be a non-empty path string")
+    return TournamentConfig(
+        domain=domain, starting_agent=starting_agent, output_dir=Path(output), **values
+    )

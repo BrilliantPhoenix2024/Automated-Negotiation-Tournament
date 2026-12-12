@@ -20,3 +20,4 @@ dist/
 /results/**
 !/results/**/
 !/results/**/*.md
+/results/**/evaluation_summary.md
