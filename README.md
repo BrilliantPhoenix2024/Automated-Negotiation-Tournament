@@ -153,6 +153,24 @@ agreed in 450 of 480 sessions (93.75%). See the
 [evaluation documentation](docs/evaluation_metrics.md) for definitions,
 sample counts, reproducibility checks, and observed results.
 
+## Run scientific experiments and generate figures
+
+Phase 07 varies deadlines, reservations, master seeds, opening roles, and
+one strategy parameter at a time. The full plan accounts for 30 cases
+and executes 22 unique configurations with 10,560 sessions. It reuses
+the baseline for identical cases and builds 20 plots from measured data.
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -e ".[dev,analysis]"
+.\.venv\Scripts\negotiation-tournament.exe experiments --config configs/experiments.toml --output results/phase07
+.\.venv\Scripts\negotiation-tournament.exe visualize --input results/phase07
+```
+
+Use `--group E02` to run a single group. Tables, findings, and both
+figure formats are generated under `results/phase07`. See the
+[experimental methodology](docs/experimental_methodology.md) for the
+design, full reproduction commands, independent checks, and observations.
+
 ## Proposed architecture
 
 The negotiation model defines each agent's private preferences and

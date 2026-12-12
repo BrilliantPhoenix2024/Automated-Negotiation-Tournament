@@ -9,6 +9,8 @@ from pathlib import Path
 
 from .evaluation import load_evaluation_input
 from .evaluation_export import display, export_evaluation
+from .experiment_config import ExperimentPlan, load_experiment_plan
+from .experiments import run_experiments
 from .metrics import evaluate
 from .tournament import run_tournament
 from .tournament_config import load_config
@@ -48,12 +50,35 @@ def main(argv: Sequence[str] | None = None) -> int:
     )
     evaluation.add_argument("--input", type=Path, default=Path("results/phase05"))
     evaluation.add_argument("--output", type=Path, default=Path("results/phase06"))
+    experiments = commands.add_parser(
+        "experiments", help="run a reproducible experiment plan"
+    )
+    experiments.add_argument(
+        "--config", type=Path, default=Path("configs/experiments.toml")
+    )
+    experiments.add_argument(
+        "--output", type=Path, help="override the plan's output directory"
+    )
+    experiments.add_argument(
+        "--group", action="append", help="run only this group (repeatable)"
+    )
+    visualize = commands.add_parser(
+        "visualize", help="render scientific figures from a completed plan"
+    )
+    visualize.add_argument("--input", type=Path, default=Path("results/phase07"))
+    visualize.add_argument(
+        "--output", type=Path, help="default: figures inside the input directory"
+    )
     args = parser.parse_args(argv)
     if args.command is None:
         parser.print_help()
         return 0
     if args.command == "evaluate":
         return _run_evaluation(args.input, args.output)
+    if args.command == "experiments":
+        return _run_experiments(args.config, args.output, args.group)
+    if args.command == "visualize":
+        return _run_visualization(args.input, args.output)
 
     try:
         config = load_config(args.config)
@@ -126,4 +151,67 @@ def _run_evaluation(input_dir: Path, output_dir: Path) -> int:
             f"{display(row['fairness_mean']):>10}"
         )
     print(f"Evaluation: {output_dir}")
+    return 0
+
+
+def _run_experiments(path: Path, output: Path | None, groups: list[str] | None) -> int:
+    try:
+        plan = load_experiment_plan(path)
+        if groups:
+            unknown = set(groups) - {case.group for case in plan.cases}
+            if unknown:
+                raise ValueError(
+                    f"unknown experiment groups: {', '.join(sorted(unknown))}"
+                )
+            plan = ExperimentPlan(
+                plan.output_dir,
+                tuple(case for case in plan.cases if case.group in groups),
+            )
+    except (OSError, ValueError) as error:
+        print(f"Invalid experiment configuration: {error}", file=sys.stderr)
+        return 2
+    try:
+        manifest = run_experiments(plan, output or plan.output_dir)
+    except (OSError, ValueError) as error:
+        print(f"Could not complete experiments: {error}", file=sys.stderr)
+        return 1
+    totals = manifest["unique_totals"]
+    print(
+        f"Groups: {len(manifest['groups'])} | configurations: {manifest['configuration_count']} | "
+        f"unique sessions: {manifest['completed_unique_sessions']}/{manifest['expected_unique_sessions']} | "
+        f"reused sessions: {manifest['reused_sessions']} | errors: {manifest['execution_errors']}"
+    )
+    print(
+        f"Validated agreements: {totals['agreements']} | disagreements: {totals['disagreements']} | "
+        f"defined fairness: {totals['fairness_n']} | undefined fairness: {totals['fairness_undefined_sessions']}"
+    )
+    for entry in manifest["configurations"].values():
+        for error in entry["errors"]:
+            print(
+                f"{entry['primary_case']}: {error['type']}: {error['message']}",
+                file=sys.stderr,
+            )
+    print(f"Experiments: {output or plan.output_dir}")
+    return 0 if manifest["status"] == "completed" else 1
+
+
+def _run_visualization(source: Path, output: Path | None) -> int:
+    try:
+        from .visualization import render_figures
+    except ModuleNotFoundError as error:
+        if error.name != "matplotlib":
+            raise
+        print(
+            'Install the analysis extra with pip install -e ".[analysis]".',
+            file=sys.stderr,
+        )
+        return 1
+    try:
+        figures = render_figures(source, output or source / "figures")
+    except (OSError, ValueError, KeyError, TypeError) as error:
+        print(f"Could not render figures: {error}", file=sys.stderr)
+        return 2
+    print(
+        f"Rendered {len(figures)} figures (PNG at 300 DPI and PDF): {output or source / 'figures'}"
+    )
     return 0

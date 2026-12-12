@@ -12,6 +12,7 @@ dependencies = []
 
 [project.optional-dependencies]
 dev = ["pytest>=8", "ruff>=0.9"]
+analysis = ["matplotlib>=3.8,<4"]
 
 [project.scripts]
 negotiation-tournament = "negotiation_tournament.cli:main"

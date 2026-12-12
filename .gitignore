@@ -21,3 +21,4 @@ dist/
 !/results/**/
 !/results/**/*.md
 /results/**/evaluation_summary.md
+/results/**/scientific_findings.md

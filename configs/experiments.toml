@@ -1,0 +1,190 @@
+# Phase 07 one-factor experimental design.
+baseline = "tournament.toml"
+output_dir = "results/phase07"
+
+[questions]
+E01 = "Can the previously validated baseline be reproduced?"
+E02 = "How does the round limit affect outcomes?"
+E03 = "How does reservation overlap affect feasibility and outcomes?"
+E04 = "How do equal-surplus reservation positions affect utilities?"
+E05 = "How much do outcomes vary across master seeds?"
+E06 = "How do observed outcomes differ by opening role?"
+E07 = "Why does Tit-for-Tat self-play fail in the baseline?"
+E08 = "How sensitive are the policies to one parameter at a time?"
+
+[[cases]]
+group = "E01"
+id = "baseline"
+label = "Baseline"
+
+[[cases]]
+group = "E02"
+id = "deadline-5"
+label = "5 rounds"
+overrides = { buyer_deadline = 5, seller_deadline = 5 }
+
+[[cases]]
+group = "E02"
+id = "deadline-10"
+label = "10 rounds"
+overrides = { buyer_deadline = 10, seller_deadline = 10 }
+
+[[cases]]
+group = "E02"
+id = "deadline-20"
+label = "20 rounds"
+overrides = { buyer_deadline = 20, seller_deadline = 20 }
+
+[[cases]]
+group = "E02"
+id = "deadline-40"
+label = "40 rounds"
+overrides = { buyer_deadline = 40, seller_deadline = 40 }
+
+[[cases]]
+group = "E03"
+id = "overlap-wide"
+label = "wide"
+overrides = { buyer_reservation_price = 90, seller_reservation_price = 10 }
+
+[[cases]]
+group = "E03"
+id = "overlap-baseline"
+label = "baseline"
+overrides = { buyer_reservation_price = 80, seller_reservation_price = 20 }
+
+[[cases]]
+group = "E03"
+id = "overlap-moderate"
+label = "moderate"
+overrides = { buyer_reservation_price = 65, seller_reservation_price = 35 }
+
+[[cases]]
+group = "E03"
+id = "overlap-narrow"
+label = "narrow"
+overrides = { buyer_reservation_price = 55, seller_reservation_price = 45 }
+
+[[cases]]
+group = "E03"
+id = "overlap-boundary"
+label = "boundary"
+overrides = { buyer_reservation_price = 50, seller_reservation_price = 50 }
+
+[[cases]]
+group = "E03"
+id = "overlap-infeasible"
+label = "infeasible"
+overrides = { buyer_reservation_price = 40, seller_reservation_price = 60 }
+
+[[cases]]
+group = "E04"
+id = "asymmetry-center"
+label = "center"
+overrides = { buyer_reservation_price = 70, seller_reservation_price = 30 }
+
+[[cases]]
+group = "E04"
+id = "asymmetry-high"
+label = "high"
+overrides = { buyer_reservation_price = 85, seller_reservation_price = 45 }
+
+[[cases]]
+group = "E04"
+id = "asymmetry-low"
+label = "low"
+overrides = { buyer_reservation_price = 55, seller_reservation_price = 15 }
+
+[[cases]]
+group = "E05"
+id = "seed-42"
+label = "Seed 42"
+overrides = { master_seed = 42 }
+
+[[cases]]
+group = "E05"
+id = "seed-123"
+label = "Seed 123"
+overrides = { master_seed = 123 }
+
+[[cases]]
+group = "E05"
+id = "seed-2026"
+label = "Seed 2026"
+overrides = { master_seed = 2026 }
+
+[[cases]]
+group = "E05"
+id = "seed-777"
+label = "Seed 777"
+overrides = { master_seed = 777 }
+
+[[cases]]
+group = "E05"
+id = "seed-999"
+label = "Seed 999"
+overrides = { master_seed = 999 }
+
+[[cases]]
+group = "E06"
+id = "opening-role"
+label = "Baseline opening roles"
+
+[[cases]]
+group = "E07"
+id = "tft-traces"
+label = "Baseline traces"
+
+[[cases]]
+group = "E08"
+id = "fast_conceder-0.25"
+label = "fast_conceder beta=0.25"
+parameter = { strategy = "fast_conceder", name = "beta", value = 0.25 }
+
+[[cases]]
+group = "E08"
+id = "fast_conceder-0.5"
+label = "fast_conceder beta=0.5"
+parameter = { strategy = "fast_conceder", name = "beta", value = 0.5 }
+
+[[cases]]
+group = "E08"
+id = "fast_conceder-0.75"
+label = "fast_conceder beta=0.75"
+parameter = { strategy = "fast_conceder", name = "beta", value = 0.75 }
+
+[[cases]]
+group = "E08"
+id = "slow_conceder-1.5"
+label = "slow_conceder beta=1.5"
+parameter = { strategy = "slow_conceder", name = "beta", value = 1.5 }
+
+[[cases]]
+group = "E08"
+id = "slow_conceder-2"
+label = "slow_conceder beta=2"
+parameter = { strategy = "slow_conceder", name = "beta", value = 2 }
+
+[[cases]]
+group = "E08"
+id = "slow_conceder-3"
+label = "slow_conceder beta=3"
+parameter = { strategy = "slow_conceder", name = "beta", value = 3 }
+
+[[cases]]
+group = "E08"
+id = "tit_for_tat-0.5"
+label = "tit_for_tat concession_rate=0.5"
+parameter = { strategy = "tit_for_tat", name = "concession_rate", value = 0.5 }
+
+[[cases]]
+group = "E08"
+id = "tit_for_tat-1"
+label = "tit_for_tat concession_rate=1"
+parameter = { strategy = "tit_for_tat", name = "concession_rate", value = 1 }
+
+[[cases]]
+group = "E08"
+id = "tit_for_tat-1.5"
+label = "tit_for_tat concession_rate=1.5"
+parameter = { strategy = "tit_for_tat", name = "concession_rate", value = 1.5 }
