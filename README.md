@@ -14,8 +14,9 @@ speed, and fairness when a buyer and seller bargain.
 - Report agreement rate, average utility, rounds to agreement, and fairness
   of the division of gains.
 
-An LLM negotiator is optional. Phase 02 provides the price and agent models
-as a Python API. The CLI supports help and version.
+An LLM negotiator is optional. Phase 03 provides the price and agent models
+and the alternating-offers session as a Python API. The CLI supports help
+and version.
 
 ## Negotiation model
 
@@ -42,8 +43,7 @@ The evaluator can construct scenarios with or without reservation overlap.
 A price acceptable to both exists when `R_s <= R_b`. At equality, only
 the shared reservation price is acceptable, and both utilities are zero.
 An agent's `is_acceptable` method checks only the reservation constraint.
-Each deadline is a positive integer maximum number of rounds. Phase 02
-stores the deadline, and Phase 03 will define and enforce round counting.
+Each deadline is a positive integer maximum number of rounds.
 
 ### Private information and example configuration
 
@@ -71,13 +71,50 @@ scenario = NegotiationScenario(domain=PriceDomain(**settings.pop("domain")), **s
 buyer, seller = scenario.create_agents()
 ```
 
+## Alternating-offers session
+
+`NegotiationSession` starts with a buyer offer by default. Set the starting
+role when creating the session to let the seller open. Each subsequent turn
+belongs to the receiver of the outstanding offer. That agent can send
+`COUNTEROFFER` with a replacement price, `ACCEPT` to agree to the current
+price, or `REJECT` to end the negotiation. Responses identify the current
+offer by its session-scoped message number. Acceptance is a policy choice
+and the evaluator validates that both utilities are non-negative.
+
+Each valid price proposal starts a round and increments the offer number.
+Each valid message completes a turn and increments the message number.
+The effective round limit is the earlier of the agents' deadlines. The
+last permitted offer can be accepted or rejected. Rejection at that point
+records deadline expiration. Earlier rejection records explicit rejection.
+Invalid actions raise `ValueError` without changing session state.
+
+Policies see public progress and their own utility and reservation queries.
+The evaluator receives a `NegotiationResult` with participant IDs, agreement
+status and price, counts, final utilities, termination reason, and full
+message history. The [protocol documentation](docs/negotiation_protocol.md)
+details the lifecycle and message fields.
+
+### Scripted demonstration
+
+From the repository root, after installation, run:
+
+```powershell
+.\.venv\Scripts\python.exe scripts/demo_negotiation.py
+```
+
+The script runs five deterministic test fixtures covering counteroffers,
+deadline expiration, incompatible reservations, a zero-utility agreement,
+and explicit rejection. The protocol is an in-process simulation and uses
+round-based deadlines. Production strategies, tournament execution, and
+aggregate metrics are scheduled for later phases.
+
 ## Proposed architecture
 
-The negotiation model will define each agent's private preferences and
-deadline. A session will manage offer exchange and termination. Strategies
-will choose actions using information available to their own agent. The
-tournament runner will schedule sessions and pass their outcomes to the
-metrics and experiment layers.
+The negotiation model defines each agent's private preferences and
+deadline. A session manages offer exchange and termination. Future
+strategies will choose actions using information available to their own
+agent. The tournament runner will schedule sessions and pass their
+outcomes to the metrics and experiment layers.
 
 | Path | Purpose |
 | --- | --- |
@@ -87,7 +124,7 @@ metrics and experiment layers.
 | `configs/` | Example scenario and future experiment configurations |
 | `results/` | Generated results and reproduction notes |
 | `docs/` | Future technical and academic documentation |
-| `scripts/` | Future experiment scripts |
+| `scripts/` | Scripted protocol demonstration |
 
 ## Install and verify in Windows PowerShell
 
