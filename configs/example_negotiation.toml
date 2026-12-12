@@ -1,0 +1,8 @@
+# Synthetic values for illustrating the model.
+buyer_reservation_price = 80
+seller_reservation_price = 20
+max_rounds = 20
+
+[domain]
+min_price = 0
+max_price = 100
