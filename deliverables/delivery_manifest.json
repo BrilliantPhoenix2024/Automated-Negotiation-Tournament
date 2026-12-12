@@ -1,0 +1,149 @@
+{
+  "schema_version": 1,
+  "project": "Project 18 — An Automated Negotiation Tournament",
+  "validated_source_commit": "b6094d0c861709726a47dc1716ce44653fbe0524",
+  "files": [
+    {
+      "filename": "Final_Report.docx",
+      "file_type": "docx",
+      "size_bytes": 488591,
+      "page_or_slide_count": 6,
+      "count_unit": "pages",
+      "sha256": "4326e028def336f4e7cab549c76c5b8210f43261dca9b3b5a7175bbcac232f0e",
+      "purpose": "Scientific report for Project 18",
+      "language": "en",
+      "verification_status": "native_render_and_visual_inspection_passed"
+    },
+    {
+      "filename": "Final_Report.pdf",
+      "file_type": "pdf",
+      "size_bytes": 383852,
+      "page_or_slide_count": 6,
+      "count_unit": "pages",
+      "sha256": "0ed3831b363ecf632e0733d00a3ee6e10234e3d05c9f85ce420b20f4cb049d5d",
+      "purpose": "Scientific report for Project 18",
+      "language": "en",
+      "verification_status": "native_render_and_visual_inspection_passed"
+    },
+    {
+      "filename": "Final_Presentation.pptx",
+      "file_type": "pptx",
+      "size_bytes": 655886,
+      "page_or_slide_count": 12,
+      "count_unit": "slides",
+      "sha256": "94c493f1a51fffca7c27a247e655349a3cf14c5eb86718af05ba7a220c0ad695",
+      "purpose": "Widescreen defense presentation",
+      "language": "en",
+      "verification_status": "native_render_and_visual_inspection_passed"
+    },
+    {
+      "filename": "Final_Presentation.pdf",
+      "file_type": "pdf",
+      "size_bytes": 466124,
+      "page_or_slide_count": 12,
+      "count_unit": "slides",
+      "sha256": "1dcad6387b8c6e297da08bb61c9f3c65aea7e4672d55f994e5fb90499e6691d2",
+      "purpose": "Widescreen defense presentation",
+      "language": "en",
+      "verification_status": "native_render_and_visual_inspection_passed"
+    },
+    {
+      "filename": "Presentation_Script_EN.docx",
+      "file_type": "docx",
+      "size_bytes": 39554,
+      "page_or_slide_count": 2,
+      "count_unit": "pages",
+      "sha256": "2dc38f8a62b802c70908fb2871be3a26055618cb6d6bcd71b34ba3e3f4cfe9c6",
+      "purpose": "English speaking notes for all 12 slides",
+      "language": "en",
+      "verification_status": "native_render_and_visual_inspection_passed"
+    },
+    {
+      "filename": "Presentation_Script_EN.pdf",
+      "file_type": "pdf",
+      "size_bytes": 56887,
+      "page_or_slide_count": 2,
+      "count_unit": "pages",
+      "sha256": "6aadde517805625b5af6393fc77ec2e810074c87f4f937701f7c0e6be7dcb488",
+      "purpose": "English speaking notes for all 12 slides",
+      "language": "en",
+      "verification_status": "native_render_and_visual_inspection_passed"
+    },
+    {
+      "filename": "Presentation_Script_FA.docx",
+      "file_type": "docx",
+      "size_bytes": 39777,
+      "page_or_slide_count": 2,
+      "count_unit": "pages",
+      "sha256": "ffd800e1fa714807bf557553a2b4100dd3786a124416b6c76b9f8df813ff6186",
+      "purpose": "Right-to-left Persian slide explanations",
+      "language": "fa",
+      "verification_status": "native_render_and_visual_inspection_passed"
+    },
+    {
+      "filename": "Presentation_Script_FA.pdf",
+      "file_type": "pdf",
+      "size_bytes": 96677,
+      "page_or_slide_count": 2,
+      "count_unit": "pages",
+      "sha256": "6772be234fdba939bdebd8a1b58ed0eadde8625ff47ed3b47217c937aeb93162",
+      "purpose": "Right-to-left Persian slide explanations",
+      "language": "fa",
+      "verification_status": "native_render_and_visual_inspection_passed"
+    },
+    {
+      "filename": "Exam_Questions_and_Answers_EN.docx",
+      "file_type": "docx",
+      "size_bytes": 40691,
+      "page_or_slide_count": 4,
+      "count_unit": "pages",
+      "sha256": "793406a6f87d0cec73e362fb668fc7afc0d883804793e3bcab27f12d9dd35a01",
+      "purpose": "44 oral-examination questions and answers",
+      "language": "en",
+      "verification_status": "native_render_and_visual_inspection_passed"
+    },
+    {
+      "filename": "Exam_Questions_and_Answers_EN.pdf",
+      "file_type": "pdf",
+      "size_bytes": 67117,
+      "page_or_slide_count": 4,
+      "count_unit": "pages",
+      "sha256": "94e36be82fa7a502e0f4eadea9ec25a193d6778dc61582f15888474451858fd0",
+      "purpose": "44 oral-examination questions and answers",
+      "language": "en",
+      "verification_status": "native_render_and_visual_inspection_passed"
+    },
+    {
+      "filename": "Exam_Questions_and_Answers_FA.docx",
+      "file_type": "docx",
+      "size_bytes": 41297,
+      "page_or_slide_count": 4,
+      "count_unit": "pages",
+      "sha256": "97a1042c0ed4b7b6c25c1b75833bf2090b8c0a5eb4e8b0d5e676d431385368b3",
+      "purpose": "44 oral-examination questions and answers in right-to-left Persian",
+      "language": "fa",
+      "verification_status": "native_render_and_visual_inspection_passed"
+    },
+    {
+      "filename": "Exam_Questions_and_Answers_FA.pdf",
+      "file_type": "pdf",
+      "size_bytes": 144382,
+      "page_or_slide_count": 4,
+      "count_unit": "pages",
+      "sha256": "61a92863d53ef355cd3c4ebaba06e2f030e5416bbd568721495c099240d459b8",
+      "purpose": "44 oral-examination questions and answers in right-to-left Persian",
+      "language": "fa",
+      "verification_status": "native_render_and_visual_inspection_passed"
+    }
+  ],
+  "verification": {
+    "renderer": "Microsoft Office 16 native PDF export and Poppler PNG inspection",
+    "editable_counts": "Counts derived from matching PDF exports and checked with native Office",
+    "identity_placeholders": [
+      "Student name",
+      "Registration number"
+    ],
+    "untested_minimum_python": "3.11",
+    "full_spoken_rehearsal": "not performed"
+  }
+}

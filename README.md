@@ -181,6 +181,55 @@ and the [requirements matrix](docs/requirements_traceability.md) links
 the course requirements to code, tests, and generated evidence.
 Generated experiment and coverage outputs remain local.
 
+## Research findings and final submission
+
+The study asks which policies reach agreement, how they trade utility
+against speed and fairness, and how those comparisons change with deadlines,
+reservation prices, opening roles, seeds, and policy parameters. The
+[architecture](docs/architecture.md) diagrams the agent interface,
+message sequence, tournament workflow, and analysis pipeline.
+
+In the 480-session baseline, Fast Conceder, Slow Conceder, and Random
+achieved full agreement coverage within their strategy groups. Slow
+Conceder led in unconditional utility and fairness. Tit-for-Tat led in
+conditional utility, and Random reached agreements fastest. The 30 failed
+Tit-for-Tat self-plays repeatedly quoted opposite endpoints because neither
+policy observed the favorable change needed to concede.
+
+The extended study completed 10,560 unique sessions in 22 configurations.
+Increasing the limit from 20 to 40 rounds added no agreements in the
+deadline experiment. Narrowing overlap reduced agreement, and the
+infeasible case had none. The zero-gain boundary agreements have undefined
+fairness. In the Tit-for-Tat parameter experiment, higher concession rates
+increased fairness and reduced its unconditional utility across the tested
+range. See the [methodology and results](docs/experimental_methodology.md)
+and [model limitations](docs/limitations.md).
+
+Core negotiation uses the Python standard library. The development extra
+provides pytest, Ruff, and coverage.py. The optional analysis extra provides
+Matplotlib for charts. See the [dependency snapshot and reproduction guide](docs/reproducibility.md).
+
+### Academic deliverables
+
+| Material | Files |
+| --- | --- |
+| Scientific report | [Word](deliverables/Final_Report.docx), [PDF](deliverables/Final_Report.pdf) |
+| Presentation | [PowerPoint](deliverables/Final_Presentation.pptx), [PDF](deliverables/Final_Presentation.pdf) |
+| Speaking notes | [English Word](deliverables/Presentation_Script_EN.docx), [English PDF](deliverables/Presentation_Script_EN.pdf), [Persian Word](deliverables/Presentation_Script_FA.docx), [Persian PDF](deliverables/Presentation_Script_FA.pdf) |
+| Examination study materials | [English Word](deliverables/Exam_Questions_and_Answers_EN.docx), [English PDF](deliverables/Exam_Questions_and_Answers_EN.pdf), [Persian Word](deliverables/Exam_Questions_and_Answers_FA.docx), [Persian PDF](deliverables/Exam_Questions_and_Answers_FA.pdf) |
+| Defense and handoff | [Live demonstration](docs/live_demo.md), [delivery checklist](docs/final_delivery_checklist.md), [file manifest](deliverables/delivery_manifest.json) |
+
+The student should fill in the identity placeholders and rehearse the
+ten-minute defense. The [scientific report](deliverables/Final_Report.pdf)
+discloses AI assistance in its limitations and ethical considerations section.
+
+### Research references
+
+- Rubinstein (1982), alternating-offer bargaining. [Perfect Equilibrium in a Bargaining Model](https://doi.org/10.2307/1912531)
+- Wooldridge and Jennings (1995), intelligent agent design. [Intelligent agents: theory and practice](https://doi.org/10.1017/S0269888900008122)
+- Faratin, Sierra, and Jennings (1998), negotiation decision functions. [Negotiation decision functions for autonomous agents](https://doi.org/10.1016/S0921-8890(98)00029-3)
+- Jain, Chiu, and Hawe (1984), fairness index. [DEC Research Report TR-301](https://arxiv.org/abs/cs/9809099)
+
 ## Proposed architecture
 
 The negotiation model defines each agent's private preferences and
