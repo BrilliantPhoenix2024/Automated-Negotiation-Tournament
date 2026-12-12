@@ -14,8 +14,8 @@ speed, and fairness when a buyer and seller bargain.
 - Report agreement rate, average utility, rounds to agreement, and fairness
   of the division of gains.
 
-An LLM negotiator is optional. Phase 03 provides the price and agent models
-and the alternating-offers session as a Python API. The CLI supports help
+An LLM negotiator is optional. Phase 04 adds four autonomous strategies
+to the single-price alternating-offers Python API. The CLI supports help
 and version.
 
 ## Negotiation model
@@ -105,26 +105,41 @@ From the repository root, after installation, run:
 The script runs five deterministic test fixtures covering counteroffers,
 deadline expiration, incompatible reservations, a zero-utility agreement,
 and explicit rejection. The protocol is an in-process simulation and uses
-round-based deadlines. Production strategies, tournament execution, and
+round-based deadlines.
+
+### Strategy demonstrations
+
+The strategy factory creates fresh Fast Conceder, Slow Conceder,
+Tit-for-Tat, and Random policies for either role. Run four individual
+sessions using the example configuration and a fixed seed for Random.
+
+```powershell
+.\.venv\Scripts\python.exe scripts/demo_strategies.py
+```
+
+The script prints each offer and response, rounds, agreement status and
+price, final utilities, and termination reason. The
+[strategy documentation](docs/negotiation_strategies.md) describes the
+formulas, acceptance rules, and configuration. Tournament execution and
 aggregate metrics are scheduled for later phases.
 
 ## Proposed architecture
 
 The negotiation model defines each agent's private preferences and
-deadline. A session manages offer exchange and termination. Future
-strategies will choose actions using information available to their own
-agent. The tournament runner will schedule sessions and pass their
+deadline. A session manages offer exchange and termination. Strategies
+choose actions using information available to their own agent. The
+tournament runner will schedule sessions and pass their
 outcomes to the metrics and experiment layers.
 
 | Path | Purpose |
 | --- | --- |
 | `src/negotiation_tournament/` | Python package and CLI |
-| `src/negotiation_tournament/strategies/` | Package for future strategy implementations |
+| `src/negotiation_tournament/strategies/` | Production policies and strategy factory |
 | `tests/` | CLI smoke tests and model unit tests |
 | `configs/` | Example scenario and future experiment configurations |
 | `results/` | Generated results and reproduction notes |
 | `docs/` | Future technical and academic documentation |
-| `scripts/` | Scripted protocol demonstration |
+| `scripts/` | Protocol and strategy demonstrations |
 
 ## Install and verify in Windows PowerShell
 
