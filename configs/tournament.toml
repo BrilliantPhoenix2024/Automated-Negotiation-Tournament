@@ -1,0 +1,25 @@
+scenario_id = "synthetic-baseline"
+buyer_reservation_price = 80
+seller_reservation_price = 20
+buyer_deadline = 20
+seller_deadline = 20
+repetitions = 30
+master_seed = 42
+starting_agent = "balanced"
+output_dir = "results/phase05"
+strategies = ["fast_conceder", "slow_conceder", "tit_for_tat", "random"]
+
+[domain]
+min_price = 0
+max_price = 100
+
+[strategy_parameters.fast_conceder]
+beta = 0.5
+
+[strategy_parameters.slow_conceder]
+beta = 2.0
+
+[strategy_parameters.tit_for_tat]
+concession_rate = 1.0
+
+[strategy_parameters.random]

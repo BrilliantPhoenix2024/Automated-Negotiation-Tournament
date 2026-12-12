@@ -14,9 +14,9 @@ speed, and fairness when a buyer and seller bargain.
 - Report agreement rate, average utility, rounds to agreement, and fairness
   of the division of gains.
 
-An LLM negotiator is optional. Phase 04 adds four autonomous strategies
-to the single-price alternating-offers Python API. The CLI supports help
-and version.
+An LLM negotiator is optional. Phase 05 runs the four autonomous
+strategies in a seeded round robin using the single-price
+alternating-offers protocol.
 
 ## Negotiation model
 
@@ -120,23 +120,40 @@ sessions using the example configuration and a fixed seed for Random.
 The script prints each offer and response, rounds, agreement status and
 price, final utilities, and termination reason. The
 [strategy documentation](docs/negotiation_strategies.md) describes the
-formulas, acceptance rules, and configuration. Tournament execution and
-aggregate metrics are scheduled for later phases.
+formulas, acceptance rules, and configuration.
+
+## Run the round-robin tournament
+
+The [default tournament configuration](configs/tournament.toml) runs
+30 sessions for each of the 16 ordered buyer–seller matchups, including
+self-play. The model runs locally in one Python process. Each matchup
+has 15 starts per role, and the seed defaults to 42.
+
+```powershell
+.\.venv\Scripts\negotiation-tournament.exe tournament --help
+.\.venv\Scripts\negotiation-tournament.exe tournament --config configs/tournament.toml --output results/phase05
+```
+
+The command writes `tournament_sessions.csv`, `tournament_details.json`,
+and `tournament_manifest.json`. Use `--repetitions` and `--master-seed` to
+override the TOML values. The [tournament documentation](docs/tournament_engine.md)
+describes the output schema, failure handling, and reproduction checks.
+Aggregate evaluation metrics are scheduled for Phase 06.
 
 ## Proposed architecture
 
 The negotiation model defines each agent's private preferences and
 deadline. A session manages offer exchange and termination. Strategies
 choose actions using information available to their own agent. The
-tournament runner will schedule sessions and pass their
-outcomes to the metrics and experiment layers.
+tournament runner schedules sessions and exports raw records for the
+future metrics and experiment layers.
 
 | Path | Purpose |
 | --- | --- |
 | `src/negotiation_tournament/` | Python package and CLI |
 | `src/negotiation_tournament/strategies/` | Production policies and strategy factory |
 | `tests/` | CLI smoke tests and model unit tests |
-| `configs/` | Example scenario and future experiment configurations |
+| `configs/` | Example scenario and default tournament configuration |
 | `results/` | Generated results and reproduction notes |
 | `docs/` | Future technical and academic documentation |
 | `scripts/` | Protocol and strategy demonstrations |

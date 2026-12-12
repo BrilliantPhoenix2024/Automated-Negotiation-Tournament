@@ -29,11 +29,13 @@ class NegotiationAgent(ABC):
     domain: PriceDomain
     max_rounds: int
     _reservation_price: float = field(repr=False)
-    agent_id: UUID = field(default_factory=uuid4, init=False)
+    agent_id: UUID = field(default_factory=uuid4, kw_only=True)
     role: ClassVar[AgentRole]
     disagreement_utility: ClassVar[float] = DISAGREEMENT_UTILITY
 
     def __post_init__(self) -> None:
+        if not isinstance(self.agent_id, UUID):
+            raise ValueError("agent ID must be a UUID")
         validate_max_rounds(self.max_rounds)
         self.utility(self._reservation_price)
 
