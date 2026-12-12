@@ -1,0 +1,1 @@
+"""Automated Negotiation Tournament package."""
