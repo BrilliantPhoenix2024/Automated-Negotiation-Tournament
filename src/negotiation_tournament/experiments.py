@@ -1,5 +1,6 @@
 """Execute each distinct configuration once and publish auditable comparisons."""
 
+import hashlib
 import platform
 from dataclasses import replace
 from importlib.metadata import version
@@ -218,6 +219,10 @@ def run_experiments(plan: ExperimentPlan, directory: Path) -> dict:
     )
     _write_json(target, manifest)
     manifest["tables"] = _publish_comparisons(directory, plan, evaluations)
+    manifest["table_sha256"] = {
+        name: hashlib.sha256((directory / name).read_bytes()).hexdigest()
+        for name in manifest["tables"]
+    }
     manifest["status"] = (
         "completed" if len(evaluations) == len(configurations) else "failed"
     )

@@ -2,6 +2,7 @@
 
 import argparse
 import csv
+import hashlib
 import json
 from collections import Counter
 from decimal import Decimal
@@ -36,9 +37,15 @@ def _equal(actual, expected: Decimal | int | None, label: str) -> None:
         )
 
 
-def _raw_metrics(rows: list[dict]) -> dict:
+def _raw_metrics(
+    rows: list[dict], strategy: str | None = None, role: str | None = None
+) -> dict:
     agreement_rounds, fairness = [], []
-    buyer_utility, seller_utility = [], []
+    utilities = {
+        (seat, condition): []
+        for seat in ("buyer", "seller", "agent", "joint")
+        for condition in ("all", "agreed")
+    }
     for row in rows:
         buyer = seller = Decimal(0)
         if row["agreed"] == "True":
@@ -68,22 +75,148 @@ def _raw_metrics(rows: list[dict]) -> dict:
             )
         _equal(row["buyer_utility"], buyer, f"{row['session_id']} buyer utility")
         _equal(row["seller_utility"], seller, f"{row['session_id']} seller utility")
-        buyer_utility.append(buyer)
-        seller_utility.append(seller)
+        conditions = ("all", "agreed") if row["agreed"] == "True" else ("all",)
+        for condition in conditions:
+            utilities["joint", condition].append(buyer + seller)
+            for seat, value in (("buyer", buyer), ("seller", seller)):
+                if role in (None, seat) and strategy in (None, row[f"{seat}_strategy"]):
+                    utilities[seat, condition].append(value)
+                    utilities["agent", condition].append(value)
     return {
         "sessions": len(rows),
         "agreements": len(agreement_rounds),
         "disagreements": len(rows) - len(agreement_rounds),
         "agreement_rate": Decimal(len(agreement_rounds)) / len(rows) if rows else None,
-        "buyer_utility_all_mean": _mean(buyer_utility),
-        "seller_utility_all_mean": _mean(seller_utility),
-        "agent_utility_all_mean": _mean(buyer_utility + seller_utility),
+        **{
+            f"{seat}_utility_{condition}_{stat}": value
+            for (seat, condition), sample in utilities.items()
+            for stat, value in (("mean", _mean(sample)), ("n", len(sample)))
+        },
         "rounds_to_agreement_mean": _mean(agreement_rounds),
         "fairness_mean": _mean(fairness),
         "fairness_n": len(fairness),
         "fairness_undefined_sessions": len(rows) - len(fairness),
         "fairness_undefined_agreements": len(agreement_rounds) - len(fairness),
     }
+
+
+def _verify_groups(raw: list[dict], evaluated: Path, names: list[str]) -> None:
+    for file, fieldnames, expected in (
+        ("matchup_metrics.csv", ("buyer_strategy", "seller_strategy"), len(names) ** 2),
+        ("strategy_metrics.csv", ("strategy",), len(names)),
+        ("role_metrics.csv", ("strategy", "role"), 2 * len(names)),
+        (
+            "starting_role_metrics.csv",
+            ("starting_role", "strategy"),
+            2 * (len(names) + 1),
+        ),
+    ):
+        reports = _read_csv(evaluated / file)
+        keys = {tuple(row[key] for key in fieldnames) for row in reports}
+        _check(len(reports) == len(keys) == expected, f"{file}: incorrect group count")
+        for row in reports:
+            strategy, role = row.get("strategy") or None, row.get("role")
+            group = [
+                session
+                for session in raw
+                if all(session[key] == row[key] for key in fieldnames if key in session)
+                and (
+                    strategy is None
+                    or any(
+                        session[f"{seat}_strategy"] == strategy
+                        for seat in ("buyer", "seller")
+                        if role in (None, seat)
+                    )
+                )
+            ]
+            for key, value in _raw_metrics(group, strategy, role).items():
+                _equal(
+                    row[key],
+                    value,
+                    f"{file} {tuple(row[k] for k in fieldnames)}: {key}",
+                )
+
+
+def _verify_histories(
+    rows: list[dict], details: list[dict], metrics: list[dict]
+) -> None:
+    for row, detail, session in zip(rows, details, metrics, strict=True):
+        _check(
+            row
+            == {
+                k: "" if v is None else str(v)
+                for k, v in detail.items()
+                if k != "history"
+            },
+            "raw CSV/JSON mismatch",
+        )
+        _check(row["session_id"] == session["session_id"], "session metric ID mismatch")
+        rounds = int(row["rounds"])
+        deadline = min(int(row["buyer_deadline"]), int(row["seller_deadline"]))
+        history = detail["history"]
+        _check(
+            1 <= rounds <= deadline
+            and rounds == int(row["offers"])
+            and len(history) == int(row["messages"]) == rounds + 1,
+            "invalid deadline or history length",
+        )
+        first = row["starting_role"]
+        other = "seller" if first == "buyer" else "buyer"
+        for number, message in enumerate(history, 1):
+            sender, receiver = (first, other) if number % 2 else (other, first)
+            _check(
+                (
+                    message["session_id"],
+                    message["sender_id"],
+                    message["receiver_id"],
+                    message["message_number"],
+                    message["round_number"],
+                    message["reply_to"],
+                )
+                == (
+                    row["session_id"],
+                    row[f"{sender}_id"],
+                    row[f"{receiver}_id"],
+                    number,
+                    min(number, rounds),
+                    number - 1 if number > 1 else None,
+                ),
+                "invalid message chronology or routing",
+            )
+            if number <= rounds:
+                _check(
+                    message["kind"] == ("offer" if number == 1 else "counteroffer"),
+                    "invalid proposal action",
+                )
+                price = Decimal(str(message["price"]))
+                reservation = Decimal(row[f"{sender}_reservation_price"])
+                _check(
+                    Decimal(row["min_price"]) <= price <= Decimal(row["max_price"]),
+                    "quote outside the domain",
+                )
+                _check(
+                    price <= reservation if sender == "buyer" else price >= reservation,
+                    "quote violates sender reservation",
+                )
+        if row["agreed"] == "True":
+            _check(
+                history[-1]["kind"] == "accept"
+                and row["termination_reason"] == "agreement"
+                and detail["agreed_price"] == history[-2]["price"],
+                "invalid accepted price or reason",
+            )
+        else:
+            reason = "deadline_expired" if rounds == deadline else "rejected"
+            _check(
+                history[-1]["kind"] == "reject" and row["termination_reason"] == reason,
+                "invalid disagreement reason",
+            )
+        _check(history[-1]["price"] is None, "terminal response has a price")
+        _equal(
+            session["fairness"],
+            _raw_metrics([row])["fairness_mean"],
+            "session fairness",
+        )
 
 
 def _deterministic_signatures(details: list[dict]) -> dict:
@@ -119,8 +252,20 @@ def verify(directory: Path) -> dict:
         case["configuration_id"] for case in manifest["cases"] if case["group"] == "E05"
     }
     for identifier, entry in manifest["configurations"].items():
+        payload = json.dumps(
+            entry["configuration"],
+            sort_keys=True,
+            separators=(",", ":"),
+            allow_nan=False,
+        )
+        _check(
+            hashlib.sha256(payload.encode("ascii")).hexdigest() == identifier,
+            "configuration identifier mismatch",
+        )
         raw = directory / entry["raw"]
+        evaluated = directory / entry["evaluation"]
         rows = _read_csv(raw / "tournament_sessions.csv")
+        details = _read_json(raw / "tournament_details.json")
         _check(
             len({row["session_id"] for row in rows})
             == len(rows)
@@ -128,9 +273,11 @@ def verify(directory: Path) -> dict:
             f"{identifier}: missing or duplicate sessions",
         )
         metrics = _raw_metrics(rows)
-        report = _read_json(directory / entry["evaluation"] / "overall_metrics.json")
+        report = _read_json(evaluated / "overall_metrics.json")
         for key, value in metrics.items():
             _equal(report[key], value, f"{entry['primary_case']}: {key}")
+        _verify_groups(rows, evaluated, entry["configuration"]["strategies"])
+        _verify_histories(rows, details, _read_csv(evaluated / "session_metrics.csv"))
         pairs = Counter(
             (row["buyer_strategy"], row["seller_strategy"], row["starting_role"])
             for row in rows
@@ -165,9 +312,21 @@ def verify(directory: Path) -> dict:
         ):
             _check(metrics["agreements"] == 0, "infeasible scenario had an agreement")
         if identifier in seed_config:
-            seeds.append(
-                _deterministic_signatures(_read_json(raw / "tournament_details.json"))
-            )
+            seeds.append(_deterministic_signatures(details))
+    cases = manifest["cases"]
+    _check(
+        len({case["case_id"] for case in cases}) == manifest["case_count"],
+        "duplicate or missing cases",
+    )
+    reused = sum(
+        case["completed_sessions"] for case in cases if case["reuses_case"] is not None
+    )
+    _check(
+        reused == manifest["reused_sessions"]
+        and manifest["completed_unique_sessions"] + reused
+        == manifest["expected_case_session_references"],
+        "incorrect reuse accounting",
+    )
     for key, value in totals.items():
         expected = (
             manifest["completed_unique_sessions"]

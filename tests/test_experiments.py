@@ -239,3 +239,28 @@ def test_bad_cli_inputs(tmp_path, capsys) -> None:
     pytest.importorskip("matplotlib")
     assert main(["visualize", "--input", str(tmp_path)]) == 2
     assert "Could not render figures" in capsys.readouterr().err
+
+
+def test_complete_figure_inventory_from_small_plan(mini_plan, tmp_path) -> None:
+    pytest.importorskip("matplotlib")
+    output = tmp_path / "small"
+    assert (
+        main(["experiments", "--config", str(mini_plan), "--output", str(output)]) == 0
+    )
+    assert main(["visualize", "--input", str(output)]) == 0
+    figures = output / "figures"
+    manifest = json.loads((figures / "figure_manifest.json").read_bytes())
+    entries = manifest["figures"]
+    assert len(entries) == len({row["figure"] for row in entries}) == 20
+    assert {row["group"] for row in entries} == set(GROUPS)
+    assert {path.name for path in figures.glob("*.png")} == {
+        row["png"] for row in entries
+    }
+    assert {path.name for path in figures.glob("*.pdf")} == {
+        row["pdf"] for row in entries
+    }
+    trajectory = next(row for row in entries if row["group"] == "E07")
+    assert len(set(trajectory["session_ids"])) == 4
+    with (output / "seed_robustness.csv").open(newline="", encoding="utf-8") as file:
+        seed_rows = list(csv.DictReader(file))
+    assert all(row["master_seed_runs"] == "5" for row in seed_rows)

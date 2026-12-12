@@ -171,6 +171,16 @@ figure formats are generated under `results/phase07`. See the
 [experimental methodology](docs/experimental_methodology.md) for the
 design, full reproduction commands, independent checks, and observations.
 
+## Final software validation
+
+Phase 08 audits the full pipeline from a fresh environment. The
+[reproduction guide](docs/reproducibility.md) covers installation,
+complete rebuilds, and deterministic comparisons. The
+[validation record](docs/final_validation.md) reports measured results,
+and the [requirements matrix](docs/requirements_traceability.md) links
+the course requirements to code, tests, and generated evidence.
+Generated experiment and coverage outputs remain local.
+
 ## Proposed architecture
 
 The negotiation model defines each agent's private preferences and

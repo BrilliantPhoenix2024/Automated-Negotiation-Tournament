@@ -510,6 +510,21 @@ def render_figures(source: Path, output: Path) -> list[dict]:
         raise ValueError(
             "visualization requires a completed experiment manifest, schema version 1"
         )
+    hashes = manifest.get("table_sha256")
+    if hashes is not None:
+        if not isinstance(hashes, dict) or set(hashes) != set(manifest["tables"]):
+            raise ValueError(
+                "experiment table hashes do not match the manifest table list"
+            )
+        for name, digest in hashes.items():
+            if (
+                not isinstance(name, str)
+                or Path(name).name != name
+                or name in (".", "..")
+            ):
+                raise ValueError("invalid experiment table filename")
+            if hashlib.sha256((source / name).read_bytes()).hexdigest() != digest:
+                raise ValueError(f"experiment table hash mismatch: {name}")
     output.mkdir(parents=True, exist_ok=True)
     book = _Figures(source, output, manifest)
 
