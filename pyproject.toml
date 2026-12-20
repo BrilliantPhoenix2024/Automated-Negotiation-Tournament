@@ -12,6 +12,7 @@ dependencies = []
 
 [project.optional-dependencies]
 dev = ["pytest>=8", "ruff>=0.9", "coverage>=7.6"]
+dashboard = ["streamlit>=1.45,<2", "plotly>=6,<7"]
 analysis = ["matplotlib>=3.8,<4"]
 
 [project.scripts]

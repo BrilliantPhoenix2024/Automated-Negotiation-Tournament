@@ -48,3 +48,16 @@ file is unavailable, use slide 8 for the distinct full baseline. Show the
 saved trajectory or slide 10 for Tit-for-Tat. Reproduce the full results
 before the examination using the [reproducibility guide](reproducibility.md).
 The live segment uses the short tournament and pre-generated full evidence.
+
+## Optional 90-second Streamlit demonstration
+
+Prepare the [dashboard](dashboard.md) before the defense. Keep the
+terminal demonstration above available if the browser fails.
+
+| Time | Action and interpretation |
+| --- | --- |
+| 0–15 s | Introduce agreement probability and mean offer rounds among agreements. |
+| 15–30 s | Select Live Tournament, Quick Demo, seed 42 and Run Tournament. Point out 15 agreements in 16 sessions and 12.27 rounds on average. |
+| 30–45 s | Compare the four bars and sample counts. Use utility and fairness to explain why speed alone cannot identify a winner. |
+| 45–65 s | Select Tit-for-Tat as buyer and seller. Show the deadline in Session explorer. Zero agreements leave speed undefined. |
+| 65–90 s | Reset filters, select Full Baseline, check 30 repetitions and seed 42, then run. Compare 450/480 with the short sample and explain balanced opening roles. |

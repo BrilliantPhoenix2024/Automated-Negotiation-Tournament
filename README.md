@@ -4,6 +4,73 @@ Project 18 for the Distributed Systems course at the University of Messina.
 The project compares how negotiation strategies affect agreement, utility,
 speed, and fairness when a buyer and seller bargain.
 
+## Interactive Dashboard — Streamlit Live Demo
+
+Compare agreement probability and speed side by side. Explore the four
+strategies, all 16 ordered buyer–seller pairs, utility and fairness, then
+download the selected sessions. The CLI works without the dashboard extra.
+
+![Full baseline agreement and round comparisons](docs/dashboard.png)
+
+From the repository root, use Python 3.11+ and a fresh environment.
+Streamlit and Plotly are in `dashboard`. The commands include development
+and analysis tools for reproducing the tests and figures.
+
+**Windows PowerShell**
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -e ".[dev,analysis,dashboard]"
+.\.venv\Scripts\python.exe -m streamlit run dashboard/app.py
+```
+
+**macOS / Linux**
+
+The equivalent commands below are provided for Unix environments. Phase 10
+was tested on Windows with Python 3.13.16. Linux and macOS have yet to be verified.
+
+```bash
+python3 -m venv .venv
+.venv/bin/python -m pip install -e ".[dev,analysis,dashboard]"
+.venv/bin/python -m streamlit run dashboard/app.py
+```
+
+Open [localhost:8501](http://localhost:8501) or the local URL printed
+by Streamlit if the port is occupied. Stop the server with Ctrl+C.
+
+- **Fresh checkout** — Generated data is excluded from Git. Choose **Live
+  Tournament → Quick Demo → Run Tournament** for 16 sessions at seed 42.
+  Select **Full Baseline** and run again for 30 repetitions per ordered
+  pair (480 sessions). Check the displayed seed and repetitions before
+  running. Edits take effect only on the next run. Live results stay in
+  the browser session and disappear on a new connection.
+- **Existing Results** — Use `results/phase05` or enter another raw
+  tournament directory. Choose **Reload results** after replacing files.
+  A manifest and at least one valid raw export are required.
+- **Explore** — Select buyer, seller and starting role. Open **Session
+  explorer → Download filtered CSV** to save the cohort. **Reset filters**
+  restores all sessions. Agreement rate divides agreements by completed
+  sessions. Mean offer rounds includes agreements only. Lower means faster
+  agreement. N/A denotes an undefined value. Check sample counts before
+  comparing speed, utility and fairness.
+
+To create reusable baseline files on a fresh checkout, run these commands
+from the root in another terminal. Use unused output paths if preserving
+an earlier run. On macOS/Linux replace `.\.venv\Scripts\negotiation-tournament.exe`
+with `.venv/bin/negotiation-tournament`.
+
+```powershell
+.\.venv\Scripts\negotiation-tournament.exe tournament --config configs/tournament.toml --output results/phase05
+.\.venv\Scripts\negotiation-tournament.exe evaluate --input results/phase05 --output results/phase06
+```
+
+If imports fail, repeat installation with the same interpreter used to
+launch Streamlit. For rejected data, check the raw path (Phase 05), avoid
+mixing runs and regenerate in a new directory. For an empty view, reset
+the filters. See the [dashboard guide](docs/dashboard.md) for validation
+and the [defense walkthrough](docs/live_demo.md) for presentation steps.
+
+
 ## Minimum project requirements
 
 - A buyer and a seller take turns making offers under an alternating-offers
@@ -242,6 +309,9 @@ future metrics and experiment layers.
 | --- | --- |
 | `src/negotiation_tournament/` | Python package and CLI |
 | `src/negotiation_tournament/strategies/` | Production policies and strategy factory |
+| `dashboard/app.py` | Streamlit controls, session state and single-page layout |
+| `src/negotiation_tournament/dashboard_data.py` | Input validation, live runs, filtering and CSV |
+| `src/negotiation_tournament/dashboard_charts.py` | Plotly strategy comparisons and matchup grids |
 | `tests/` | CLI smoke tests and model unit tests |
 | `configs/` | Example scenario and default tournament configuration |
 | `results/` | Generated results and reproduction notes |
@@ -274,3 +344,4 @@ python -m venv .venv
 | 07 | Run reproducible experiments and visualize strategy comparisons. |
 | 08 | Validate protocol behavior, metrics, and reproduction from a fresh environment. |
 | 09 | Finalize documentation, the scientific report, and the ten-minute demo. |
+| 10 | Phase 10 — Interactive Dashboard & Live Demonstration |
